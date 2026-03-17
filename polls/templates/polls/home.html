@@ -1,0 +1,314 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}Home – Legal Pulse India{% endblock %}
+
+{% block extra_css %}
+<style>
+    .poll-hero {
+        background: linear-gradient(135deg, #0f1f3d 0%, #1a3a6e 100%);
+        color: white;
+        border-radius: 16px;
+        padding: 36px 40px 30px;
+        margin-bottom: 24px;
+    }
+    .poll-label { font-size: 0.75rem; color: #c9a84c; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .poll-title { font-size: 1.8rem; font-weight: 800; margin: 10px 0 8px; }
+    .poll-subtitle { color: rgba(255,255,255,0.7); font-size: 0.95rem; }
+
+    .vote-option {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border: 2px solid #e0e4ef;
+        border-radius: 12px;
+        padding: 16px 20px;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-bottom: 12px;
+        background: white;
+    }
+    .vote-option:hover { border-color: #c9a84c; background: #fdf9ef; }
+    .vote-option.selected { border-color: #c9a84c; background: #fdf9ef; }
+    .vote-option input[type="radio"] { width: 20px; height: 20px; accent-color: #c9a84c; cursor: pointer; }
+    .option-label { font-size: 1.05rem; color: #333; }
+
+    .btn-vote {
+        background: #0f1f3d;
+        color: white;
+        border-radius: 10px;
+        padding: 12px 36px;
+        font-weight: 700;
+        font-size: 1rem;
+        border: none;
+        transition: all 0.2s;
+    }
+    .btn-vote:hover { background: #1a3a6e; color: white; }
+
+    .btn-comment {
+        background: #c9a84c;
+        color: #0f1f3d;
+        border-radius: 10px;
+        padding: 12px 36px;
+        font-weight: 700;
+        font-size: 1rem;
+        border: none;
+        transition: all 0.2s;
+    }
+    .btn-comment:hover { background: #b8933e; }
+
+    .comment-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px 22px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+        transition: transform 0.15s;
+    }
+    .comment-card:hover { transform: translateY(-2px); }
+    .avatar {
+        width: 42px; height: 42px;
+        background: linear-gradient(135deg, #0f1f3d, #1a3a6e);
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        color: white; font-weight: 700; font-size: 1rem;
+        flex-shrink: 0;
+    }
+    .comment-time { color: #aaa; font-size: 0.8rem; }
+    .comment-text { color: #444; margin-top: 6px; font-size: 0.95rem; }
+
+    .login-prompt-inline {
+        background: #fff8e6;
+        border: 1.5px solid #c9a84c;
+        border-radius: 12px;
+        padding: 22px 24px;
+        text-align: center;
+        color: #7a5c10;
+        margin-bottom: 20px;
+    }
+
+    .stats-card {
+        background: linear-gradient(135deg, #0f1f3d, #1a3a6e);
+        color: white;
+        border-radius: 16px;
+        padding: 28px 32px;
+        margin-top: 8px;
+    }
+    .stats-title { font-size: 1rem; font-weight: 700; color: #c9a84c; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 20px; }
+    .stat-label { font-size: 0.85rem; color: rgba(255,255,255,0.75); font-weight: 600; }
+    .stat-value { font-size: 1.6rem; font-weight: 800; }
+    .stat-pct { font-size: 0.95rem; color: #c9a84c; font-weight: 700; }
+    .progress { height: 12px; border-radius: 10px; background: rgba(255,255,255,0.15); }
+    .progress-yes { background: linear-gradient(90deg, #2ecc71, #27ae60); border-radius: 10px; height: 12px; transition: width 0.8s ease; }
+    .progress-no  { background: linear-gradient(90deg, #e74c3c, #c0392b); border-radius: 10px; height: 12px; transition: width 0.8s ease; }
+    .total-badge {
+        display: inline-block;
+        background: rgba(201,168,76,0.2);
+        color: #c9a84c;
+        border-radius: 20px;
+        padding: 4px 16px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        margin-top: 14px;
+    }
+    .voted-msg { background: #d4f5e3; border-radius: 12px; padding: 18px; text-align: center; color: #1a7a45; font-weight: 600; }
+    .commented-msg { background: #d4f5e3; border-radius: 12px; padding: 14px; text-align: center; color: #1a7a45; font-weight: 600; margin-bottom: 20px; }
+    .section-divider { border: none; border-top: 2px dashed #e0e4ef; margin: 28px 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 720px;">
+
+    <!-- Poll Hero -->
+    <div class="poll-hero">
+        <div class="poll-label"><i class="bi bi-broadcast-pin me-1"></i> Live Poll &nbsp;|&nbsp; Legal Pulse India</div>
+        <div class="poll-title">Should prenuptial agreements be legalised in India?</div>
+        <div class="poll-subtitle">Share your opinion on this critical legal reform. Your voice helps shape the public discourse.</div>
+    </div>
+
+    <!-- VOTE SECTION -->
+    <div class="card p-4 mb-4">
+        <h6 class="fw-bold mb-3">
+            <i class="bi bi-check2-square me-2" style="color:#c9a84c;"></i>Cast Your Vote
+            <span class="text-muted fw-normal small"></span>
+        </h6>
+        {% if ip_voted %}
+            <form>
+        <label class="vote-option" style="{% if ip_vote_obj.vote == 'yes' %}border-color:#2ecc71; background:#d4f5e3;{% endif %}">
+            <input type="radio" disabled {% if ip_vote_obj.vote == 'yes' %}checked{% endif %}>
+            <span class="option-label fw-bold">Yes
+                {% if ip_vote_obj.vote == 'yes' %}<span class="ms-2 text-success">✔ Your choice</span>{% endif %}
+            </span>
+        </label>
+        <label class="vote-option" style="{% if ip_vote_obj.vote == 'no' %}border-color:#e74c3c; background:#fde8e8;{% endif %}">
+            <input type="radio" disabled {% if ip_vote_obj.vote == 'no' %}checked{% endif %}>
+            <span class="option-label fw-bold">No
+                {% if ip_vote_obj.vote == 'no' %}<span class="ms-2 text-danger">✔ Your choice</span>{% endif %}
+            </span>
+        </label>
+        <button class="btn btn-vote mt-2 opacity-50" disabled>
+            <i class="bi bi-check2-circle me-2"></i>Already Voted
+        </button>
+    </form>
+        {% else %}
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="vote">
+                <label class="vote-option">
+                    <input type="radio" name="vote" value="yes" required>
+                    <span class="option-label">Yes</span>
+                </label>
+                <label class="vote-option">
+                    <input type="radio" name="vote" value="no" required>
+                    <span class="option-label">No</span>
+                </label>
+                <button type="submit" class="btn btn-vote mt-2">
+                    <i class="bi bi-send-fill me-2"></i>Vote Now
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+    <!-- COMMENTS SECTION -->
+    <h5 class="fw-bold mb-3"><i class="bi bi-chat-left-text me-2"></i>Recent Comments</h5>
+
+    {% for comment in comments %}
+    <div class="comment-card">
+        <div class="d-flex align-items-center gap-3">
+            <div class="avatar">{{ comment.user.first_name|first|upper }}{{ comment.user.last_name|first|upper }}</div>
+            <div>
+                <span class="fw-bold">{{ comment.user.first_name }} {{ comment.user.last_name }}</span>
+                <div class="comment-time">{{ comment.created_at|timesince }} ago</div>
+            </div>
+        </div>
+        <p class="comment-text mb-0">{{ comment.comment }}</p>
+    </div>
+    {% empty %}
+    <div class="text-center text-muted py-3 mb-2">
+        <i class="bi bi-chat-square-dots fs-2 mb-2 d-block"></i>
+        No comments yet. Login to share your thoughts!
+    </div>
+    {% endfor %}
+
+    <hr class="section-divider">
+
+    <!-- POST COMMENT / LOGIN PROMPT -->
+    {% if not user.is_authenticated %}
+        <div class="login-prompt-inline">
+            <i class="bi bi-lock-fill fs-3 mb-2 d-block"></i>
+            <p class="mb-3 fw-semibold">Login to post a comment on this poll.</p>
+            <div style="max-width:380px; margin:0 auto;">
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <input type="text" id="inlineUsername" class="form-control" placeholder="Email or Username">
+                    </div>
+                    <div class="col-6">
+                        <input type="password" id="inlinePassword" class="form-control" placeholder="Password">
+                    </div>
+                </div>
+                <div class="d-flex gap-2 justify-content-center">
+                    <button onclick="inlineLogin()" class="btn btn-sm fw-bold px-4" style="background:#0f1f3d;color:white;border-radius:8px;padding:8px 22px;">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                    </button>
+                    <a href="{% url 'register' %}" class="btn btn-sm fw-bold px-4" style="background:#c9a84c;color:#0f1f3d;border-radius:8px;padding:8px 22px;">
+                        Register
+                    </a>
+                </div>
+            </div>
+            <form id="inlineLoginForm" method="POST" action="{% url 'login' %}" class="d-none">
+                {% csrf_token %}
+                <input type="hidden" name="username" id="hiddenUsername">
+                <input type="hidden" name="password" id="hiddenPassword">
+                <input type="hidden" name="next" value="/">
+            </form>
+        </div>
+
+    {% elif ip_commented %}
+        <div class="commented-msg">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            Your have already posted a comment. Thank you!
+        </div>
+
+    {% else %}
+        <div class="card p-4 mb-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-pencil-square me-2" style="color:#c9a84c;"></i>Post a Comment</h6>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="comment">
+                <div class="mb-3">
+                    <textarea name="comment" class="form-control" rows="3" placeholder="Share your thoughts on why..." required></textarea>
+                    <small class="text-muted">Your comment will be posted publicly after moderation.</small>
+                </div>
+                <button type="submit" class="btn btn-comment">
+                    <i class="bi bi-chat-dots-fill me-2"></i>Post Comment
+                </button>
+            </form>
+        </div>
+    {% endif %}
+
+    <!-- VOTE STATS -->
+    <div class="stats-card mb-5">
+        <div class="stats-title"><i class="bi bi-bar-chart-fill me-2"></i>Poll Results</div>
+
+        {% if total == 0 %}
+            <p class="text-center mb-0" style="color:rgba(255,255,255,0.6);">No votes yet. Be the first to vote above!</p>
+        {% else %}
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="stat-label"><i class="bi bi-check2-circle me-1"></i>Yes</span>
+                    <div>
+                        <span class="stat-value me-2">{{ yes_count }}</span>
+                        <span class="stat-pct">{{ yes_pct }}%</span>
+                    </div>
+                </div>
+                <div class="progress">
+                    <div class="progress-yes" style="width:{{ yes_pct }}%;"></div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="stat-label"><i class="bi bi-x-circle me-1"></i>No</span>
+                    <div>
+                        <span class="stat-value me-2">{{ no_count }}</span>
+                        <span class="stat-pct">{{ no_pct }}%</span>
+                    </div>
+                </div>
+                <div class="progress">
+                    <div class="progress-no" style="width:{{ no_pct }}%;"></div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <span class="total-badge"><i class="bi bi-people-fill me-1"></i>{{ total }} total vote{{ total|pluralize }}</span>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.vote-option input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            document.querySelectorAll('.vote-option').forEach(o => o.classList.remove('selected'));
+            this.closest('.vote-option').classList.add('selected');
+        });
+    });
+
+    function inlineLogin() {
+        const u = document.getElementById('inlineUsername').value.trim();
+        const p = document.getElementById('inlinePassword').value;
+        if (!u || !p) { alert('Please enter both username/email and password.'); return; }
+        document.getElementById('hiddenUsername').value = u;
+        document.getElementById('hiddenPassword').value = p;
+        document.getElementById('inlineLoginForm').submit();
+    }
+
+    ['inlineUsername','inlinePassword'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') inlineLogin(); });
+    });
+</script>
+{% endblock %}

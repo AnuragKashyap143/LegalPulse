@@ -1,0 +1,115 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}Login – Legal Pulse India{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-wrapper {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .auth-card {
+        width: 100%;
+        max-width: 440px;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+    }
+    .auth-header {
+        background: linear-gradient(135deg, #0f1f3d, #1a3a6e);
+        color: white;
+        padding: 32px 36px 24px;
+        text-align: center;
+    }
+    .auth-header h2 { font-weight: 800; margin-bottom: 4px; }
+    .auth-header p { color: rgba(255,255,255,0.75); font-size: 0.9rem; }
+    .auth-body { padding: 32px 36px; background: white; }
+    .form-label { font-weight: 600; color: #333; }
+    .form-control {
+        border-radius: 10px;
+        padding: 12px 14px;
+        border: 1.5px solid #dde2ee;
+        transition: border 0.2s;
+    }
+    .form-control:focus { border-color: #c9a84c; box-shadow: 0 0 0 3px rgba(201,168,76,0.15); }
+    .btn-auth {
+        background: linear-gradient(135deg, #0f1f3d, #1a3a6e);
+        color: white;
+        border-radius: 10px;
+        padding: 13px;
+        font-weight: 700;
+        font-size: 1rem;
+        border: none;
+        width: 100%;
+        transition: opacity 0.2s;
+    }
+    .btn-auth:hover { opacity: 0.9; color: white; }
+    .divider { text-align: center; color: #aaa; position: relative; margin: 20px 0; }
+    .divider::before, .divider::after {
+        content: ''; position: absolute; top: 50%; width: 40%; height: 1px; background: #eee;
+    }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+    .input-icon-wrap { position: relative; }
+    .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #aaa; }
+    .input-icon-wrap .form-control { padding-left: 40px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div style="font-size:2.5rem; margin-bottom:8px;">⚖️</div>
+            <h2>Welcome Back</h2>
+            <p>Sign in to your LegalPulse India account</p>
+        </div>
+        <div class="auth-body">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Email or Username</label>
+                    <div class="input-icon-wrap">
+                        <i class="bi bi-person input-icon"></i>
+                        <input type="text" name="username" class="form-control" placeholder="Enter email or username" required autofocus>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Password</label>
+                    <div class="input-icon-wrap">
+                        <i class="bi bi-lock input-icon"></i>
+                        <input type="password" name="password" id="passwordField" class="form-control" placeholder="Enter password" required>
+                    </div>
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" id="showPwd">
+                        <label class="form-check-label text-muted small" for="showPwd">Show password</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-auth">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                </button>
+            </form>
+
+            <div class="divider">or</div>
+
+            <div class="text-center">
+                <p class="text-muted mb-0">Don't have an account?
+                    <a href="{% url 'register' %}" class="fw-bold text-decoration-none" style="color:#c9a84c;">Register Now</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('showPwd').addEventListener('change', function() {
+        const f = document.getElementById('passwordField');
+        f.type = this.checked ? 'text' : 'password';
+    });
+</script>
+{% endblock %}

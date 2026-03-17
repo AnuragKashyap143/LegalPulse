@@ -1,0 +1,177 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}Register – Legal Pulse India{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-wrapper { min-height: 85vh; display: flex; align-items: center; justify-content: center; padding: 20px 0; }
+    .auth-card { width: 100%; max-width: 520px; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 40px rgba(0,0,0,0.12); }
+    .auth-header { background: linear-gradient(135deg, #0f1f3d, #1a3a6e); color: white; padding: 28px 36px 22px; text-align: center; }
+    .auth-header h2 { font-weight: 800; margin-bottom: 4px; }
+    .auth-header p { color: rgba(255,255,255,0.75); font-size: 0.9rem; }
+    .auth-body { padding: 30px 36px; background: white; }
+    .form-label { font-weight: 600; color: #333; font-size: 0.9rem; }
+    .form-control {
+        border-radius: 10px; padding: 11px 14px;
+        border: 1.5px solid #dde2ee; transition: border 0.2s;
+    }
+    .form-control:focus { border-color: #c9a84c; box-shadow: 0 0 0 3px rgba(201,168,76,0.15); }
+    .form-control.is-invalid { border-color: #dc3545; }
+    .form-control.is-valid { border-color: #2ecc71; }
+    .btn-auth {
+        background: linear-gradient(135deg, #0f1f3d, #1a3a6e);
+        color: white; border-radius: 10px; padding: 13px;
+        font-weight: 700; font-size: 1rem; border: none;
+        width: 100%; transition: opacity 0.2s;
+    }
+    .btn-auth:hover { opacity: 0.9; color: white; }
+    .strength-bar { height: 5px; border-radius: 5px; transition: all 0.3s; background: #eee; }
+    .strength-weak { background: #e74c3c; }
+    .strength-medium { background: #f39c12; }
+    .strength-strong { background: #2ecc71; }
+    .password-match-ok { color: #2ecc71; font-size: 0.8rem; }
+    .password-match-err { color: #e74c3c; font-size: 0.8rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div style="font-size:2.2rem; margin-bottom:6px;">📝</div>
+            <h2>Create Account</h2>
+            <p>Join LegalPulse India and make your voice heard</p>
+        </div>
+        <div class="auth-body">
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <form method="POST" id="registerForm" novalidate>
+                {% csrf_token %}
+
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label class="form-label">First Name</label>
+                        <input type="text" name="first_name" class="form-control {% if form.first_name.errors %}is-invalid{% endif %}"
+                            placeholder="First Name" value="{{ form.first_name.value|default:'' }}" required>
+                        {% if form.first_name.errors %}<div class="invalid-feedback">{{ form.first_name.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="last_name" class="form-control {% if form.last_name.errors %}is-invalid{% endif %}"
+                            placeholder="Last Name" value="{{ form.last_name.value|default:'' }}" required>
+                        {% if form.last_name.errors %}<div class="invalid-feedback">{{ form.last_name.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                        placeholder="Choose a username" value="{{ form.username.value|default:'' }}" required>
+                    {% if form.username.errors %}<div class="invalid-feedback">{{ form.username.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" name="email" class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                        placeholder="Enter email" value="{{ form.email.value|default:'' }}" required>
+                    {% if form.email.errors %}<div class="invalid-feedback">{{ form.email.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" id="password" class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                        placeholder="Create a strong password" required>
+                    {% if form.password.errors %}<div class="invalid-feedback">{{ form.password.errors.0 }}</div>{% endif %}
+                    <div class="strength-bar mt-1" id="strengthBar"></div>
+                    <small id="strengthText" class="text-muted"></small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" name="confirm_password" id="confirmPassword"
+                        class="form-control {% if form.confirm_password.errors %}is-invalid{% endif %}"
+                        placeholder="Re-enter your password" required>
+                    {% if form.confirm_password.errors %}
+                        <div class="invalid-feedback">{{ form.confirm_password.errors.0 }}</div>
+                    {% endif %}
+                    <small id="matchMsg"></small>
+                </div>
+
+                <div class="mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input {% if form.agree_terms.errors %}is-invalid{% endif %}"
+                            type="checkbox" name="agree_terms" id="agreeTerms" {% if form.agree_terms.value %}checked{% endif %} required>
+                        <label class="form-check-label" for="agreeTerms">
+                            I agree to the <a href="#" style="color:#c9a84c;">Terms & Conditions</a> and <a href="#" style="color:#c9a84c;">Privacy Policy</a>
+                        </label>
+                        {% if form.agree_terms.errors %}<div class="invalid-feedback d-block">{{ form.agree_terms.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-auth">
+                    <i class="bi bi-person-plus-fill me-2"></i>Create Account
+                </button>
+            </form>
+
+            <div class="text-center mt-3">
+                <p class="text-muted mb-0">Already have an account?
+                    <a href="{% url 'login' %}" class="fw-bold text-decoration-none" style="color:#c9a84c;">Login</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const pwd = document.getElementById('password');
+const confirmPwd = document.getElementById('confirmPassword');
+const strengthBar = document.getElementById('strengthBar');
+const strengthText = document.getElementById('strengthText');
+const matchMsg = document.getElementById('matchMsg');
+
+pwd.addEventListener('input', function() {
+    const val = this.value;
+    let strength = 0;
+    if (val.length >= 8) strength++;
+    if (/[A-Z]/.test(val)) strength++;
+    if (/[0-9]/.test(val)) strength++;
+    if (/[^A-Za-z0-9]/.test(val)) strength++;
+
+    strengthBar.className = 'strength-bar mt-1';
+    if (val.length === 0) { strengthText.textContent = ''; return; }
+    if (strength <= 1) { strengthBar.classList.add('strength-weak'); strengthText.textContent = '⚠ Weak'; strengthText.style.color = '#e74c3c'; }
+    else if (strength <= 2) { strengthBar.classList.add('strength-medium'); strengthText.textContent = '~ Medium'; strengthText.style.color = '#f39c12'; }
+    else { strengthBar.classList.add('strength-strong'); strengthText.textContent = '✓ Strong'; strengthText.style.color = '#2ecc71'; }
+    checkMatch();
+});
+
+confirmPwd.addEventListener('input', checkMatch);
+
+function checkMatch() {
+    if (!confirmPwd.value) { matchMsg.textContent = ''; return; }
+    if (pwd.value === confirmPwd.value) {
+        matchMsg.textContent = '✓ Passwords match';
+        matchMsg.className = 'password-match-ok';
+        confirmPwd.classList.remove('is-invalid');
+        confirmPwd.classList.add('is-valid');
+    } else {
+        matchMsg.textContent = '✗ Passwords do not match';
+        matchMsg.className = 'password-match-err';
+        confirmPwd.classList.remove('is-valid');
+        confirmPwd.classList.add('is-invalid');
+    }
+}
+
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    if (pwd.value !== confirmPwd.value) {
+        e.preventDefault();
+        matchMsg.textContent = '✗ Passwords do not match';
+        matchMsg.className = 'password-match-err';
+    }
+});
+</script>
+{% endblock %}
